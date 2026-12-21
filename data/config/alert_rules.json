@@ -1,0 +1,41 @@
+
+{
+  "version": 1,
+  "minimum_confidence": 0.50,
+  "rules": [
+    {"class_name": "sin_senal", "priority": "Alta", "enabled": true},
+    {"class_name": "barras_color", "priority": "Alta", "enabled": true},
+    {"class_name": "pixelacion", "priority": "Alta", "enabled": true},
+    {"class_name": "publicidad", "priority": "Media", "enabled": true},
+    {
+      "class_name": "person",
+      "priority": "Alta",
+      "enabled": true
+    },
+    {
+      "class_name": "car",
+      "priority": "Media",
+      "enabled": true
+    },
+    {
+      "class_name": "truck",
+      "priority": "Media",
+      "enabled": true
+    },
+    {
+      "class_name": "bus",
+      "priority": "Media",
+      "enabled": true
+    },
+    {
+      "class_name": "dog",
+      "priority": "Baja",
+      "enabled": true
+    },
+    {
+      "class_name": "cat",
+      "priority": "Baja",
+      "enabled": true
+    }
+  ]
+}
