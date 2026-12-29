@@ -54,7 +54,6 @@ class AIDetectionPage(QWidget):
 
         self.batch_running = False
 
-        self.batch_results = []
         self.batch_report_folder = None
 
         self.create_ui()
@@ -361,6 +360,7 @@ class AIDetectionPage(QWidget):
             # el inicio de la aplicación.
             if self.detector is None:
                 self.detector = ObjectDetector()
+                self.subtitle.setText(self.training.description())
 
             result = self.detector.detect(
                 self.image_path,
@@ -422,7 +422,6 @@ class AIDetectionPage(QWidget):
 
     def clear_batch_results(self):
 
-        self.batch_results = []
         self.batch_report_folder = None
 
         self.batch_progress.setValue(0)
@@ -545,6 +544,7 @@ class AIDetectionPage(QWidget):
             / "fase6"
         )
 
+        self.detector = None
         self.batch_running = True
 
         self.batch_start_button.setEnabled(False)
@@ -629,7 +629,6 @@ class AIDetectionPage(QWidget):
     
     def on_batch_completed(self, results, report_folder):
 
-        self.batch_results = results
         self.batch_report_folder = report_folder
 
         detected = sum(

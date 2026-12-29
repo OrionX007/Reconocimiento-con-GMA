@@ -258,11 +258,12 @@ class BatchImageWorker(QObject):
 
                 else:
                     try:
+                        comparison = None
                         comparison = self.comparator.compare(
                             source,
                             target,
                             threshold=self.threshold,
-                            min_area=self.min_area
+                            min_area=self.min_area, preview=False
                         )
 
                         similarity = comparison["similarity"]

@@ -47,7 +47,6 @@ class ImageAnalysisPage(QWidget):
         self.compare_production_path = None
         self.compare_backup_path = None
 
-        self.visual_comparison_result = None
         # =================================
         # Variables de procesamiento masivo
         self.batch_production_folder = None
@@ -57,7 +56,6 @@ class ImageAnalysisPage(QWidget):
         self.batch_worker = None
 
         self.batch_running = False
-        self.batch_results = []
         self.batch_report_folder = None
         # =================================
         self.create_ui()
@@ -597,7 +595,6 @@ class ImageAnalysisPage(QWidget):
 
     def clear_visual_results(self):
 
-        self.visual_comparison_result = None
 
         for widget, text in [
             (self.production_preview, "Imagen de Producción"),
@@ -727,7 +724,6 @@ class ImageAnalysisPage(QWidget):
             )
             return
 
-        self.visual_comparison_result = result
 
         self.set_comparison_preview(
             self.production_preview,
@@ -859,7 +855,6 @@ class ImageAnalysisPage(QWidget):
 
     def clear_batch_results(self):
 
-        self.batch_results = []
         self.batch_report_folder = None
 
         self.batch_progress.setValue(0)
@@ -993,7 +988,6 @@ class ImageAnalysisPage(QWidget):
         
     def on_batch_completed(self, results, report_folder):
 
-        self.batch_results = results
         self.batch_report_folder = report_folder
 
         valid = sum(

@@ -1,3 +1,4 @@
+from app.core.themes import THEMES
 
 from PySide6.QtCore import Qt
 
@@ -72,12 +73,12 @@ class SettingsPage(QWidget):
         )
 
         self.theme_combo = QComboBox()
-        self.theme_combo.addItem(
-            "Oscuro", "dark"
-        )
-        self.theme_combo.addItem(
-            "Claro", "light"
-        )
+        for key, theme in THEMES.items():
+            self.theme_combo.addItem(theme.name, key)
+        self.theme_sample = QLabel()
+        self.theme_combo.currentIndexChanged.connect(self.preview_theme)
+        self.preview_theme()
+        general_layout.addWidget(self.theme_sample, 0, 2)
 
         self.mode_combo = QComboBox()
         self.mode_combo.addItem(
@@ -319,6 +320,14 @@ class SettingsPage(QWidget):
         self.reset_button.clicked.connect(
             self.reset_settings
         )
+
+    def preview_theme(self):
+        theme = THEMES[self.theme_combo.currentData()]
+        colors = (theme.base, theme.field, theme.accent, theme.selection)
+        self.theme_sample.setText(" ".join(
+            f'<span style="background-color:{color}">&nbsp;&nbsp;&nbsp;&nbsp;</span>'
+            for color in colors))
+        self.theme_sample.setToolTip("Fondo, controles, acento y selección")
 
     def load_values(self):
         settings = self.manager.settings

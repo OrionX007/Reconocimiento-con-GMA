@@ -39,7 +39,6 @@ class SupervisionPage(QWidget):
         self.visible_sessions = []
 
         self.create_ui()
-        self.refresh_data()
 
     def create_ui(self):
         self.setObjectName("supervisionRoot")

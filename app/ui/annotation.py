@@ -6,12 +6,13 @@ from PySide6.QtWidgets import (
     QDialog, QComboBox, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QMessageBox
 )
-from ultralytics.utils import YAML
+
 from app.image.image_loader import ImageLoader
 
 
 class AnnotationDialog(QDialog):
     def __init__(self, parent, root, names, folder, step, split):
+        from ultralytics.utils import YAML
         super().__init__(parent)
         self.setWindowTitle("Etiquetar capturas · " + split)
         self.resize(900, 640)

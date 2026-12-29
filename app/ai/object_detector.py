@@ -5,13 +5,15 @@ from app.ai.runtime import active_model, device
 import cv2
 import numpy as np
 
-from ultralytics import YOLO
+
 from app.ai.references import load_patterns, match
 
 
 class ObjectDetector:
 
     def __init__(self):
+        from ultralytics import YOLO
+
         project_root = Path(__file__).resolve().parents[2]
 
         models_folder = project_root / "models"

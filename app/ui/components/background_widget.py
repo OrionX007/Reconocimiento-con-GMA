@@ -1,7 +1,8 @@
+from app.core.themes import THEMES
 
 from PySide6.QtCore import Qt, QRectF, QTimer
 from PySide6.QtGui import (
-    QColor,
+    QColor, QImageReader, QPen,
     QPainter,
     QPixmap
 )
@@ -22,7 +23,7 @@ class BackgroundWidget(QWidget):
             "main_image", "sidebar_image"
         ):
             raise ValueError(
-                "Tipo de fondo no vÃ¡lido."
+                "Tipo de fondo no válido."
             )
 
         self.manager = manager
@@ -44,11 +45,14 @@ class BackgroundWidget(QWidget):
             self.image_key
         )
 
-        self.pixmap = (
-            QPixmap(str(path))
-            if path else QPixmap()
-        )
-
+        self.pixmap = QPixmap()
+        if path:
+            reader = QImageReader(str(path))
+            size = reader.size()
+            maximum = 1600 if self.image_key == "sidebar_image" else 2560
+            if max(size.width(), size.height()) > maximum:
+                reader.setScaledSize(size.scaled(maximum, maximum, Qt.KeepAspectRatio))
+            self.pixmap = QPixmap.fromImage(reader.read())
         self.update()
 
     def resizeEvent(self, event):
@@ -62,23 +66,27 @@ class BackgroundWidget(QWidget):
             QPainter.SmoothPixmapTransform, not self.resize_timer.isActive()
         )
 
-        dark = (
-            self.manager.settings["theme"] == "dark"
-        )
+        key = self.manager.settings["theme"]
+        theme = THEMES[key]
+        painter.fillRect(self.rect(), QColor(theme.base))
+        if not self.pixmap.isNull():
+            self.paint_image(painter, theme)
+        if key == "christmas":
+            self.paint_garland(painter)
 
-        base_color = (
-            QColor("#202020")
-            if dark else QColor("#F5F5F5")
-        )
+    def paint_garland(self, painter):
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(QPen(QColor("#497965"), 2))
+        painter.drawLine(0, 3, self.width(), 3)
+        for i, x in enumerate(range(16, self.width(), 38)):
+            color = ("#FFD485", "#EF6675", "#E0FFF1")[i % 3]
+            painter.setPen(QPen(QColor("#739484"), 1))
+            y = (10, 15, 12)[i % 3]
+            painter.drawLine(x, 3, x, y)
+            painter.setBrush(QColor(color))
+            painter.drawEllipse(QRectF(x-4, y-2, 8, 9))
 
-        painter.fillRect(
-            self.rect(),
-            base_color
-        )
-
-        if self.pixmap.isNull():
-            return
-
+    def paint_image(self, painter, theme):
         target = QRectF(self.rect())
 
         image_width = self.pixmap.width()
@@ -124,10 +132,7 @@ class BackgroundWidget(QWidget):
             overlay_key
         ]
 
-        overlay_color = (
-            QColor(0, 0, 0)
-            if dark else QColor(255, 255, 255)
-        )
+        overlay_color = QColor(theme.base)
 
         overlay_color.setAlpha(
             round(opacity * 255 / 100)

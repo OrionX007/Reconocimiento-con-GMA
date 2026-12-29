@@ -1,3 +1,4 @@
+from app.core.themes import THEMES
 from PySide6.QtGui import QPalette, QColor
 
 from PySide6.QtWidgets import QApplication
@@ -12,29 +13,10 @@ class SharedTheme:
         if app is None:
             return
 
-        dark = manager.settings.get(
-            "theme", "dark"
-        ) == "dark"
-
-        if dark:
-            text = "#FAFAFA"
-            muted = "#D6D6D6"
-            panel = "rgba(41, 41, 41, 245)"
-            field = "#333333"
-            border = "#666666"
-            accent = "#479EF5"
-            hover = "#454545"
-        else:
-            text = "#242424"
-            muted = "#424242"
-            panel = "rgba(255, 255, 255, 245)"
-            field = "#FFFFFF"
-            border = "#C7C7C7"
-            accent = "#0F6CBD"
-            hover = "#EBF3FC"
-
-        base = "#202020" if dark else "#F5F5F5"
-        selection = "#0E4775" if dark else "#0F6CBD"
+        theme = THEMES[manager.settings["theme"]]
+        text, muted, panel = theme.text, theme.muted, theme.panel
+        field, border, accent = theme.field, theme.border, theme.accent
+        hover, base, selection = theme.hover, theme.base, theme.selection
         palette = QPalette()
         for role, color in {
             QPalette.Window: base, QPalette.WindowText: text, QPalette.Text: text,
@@ -118,6 +100,10 @@ class SharedTheme:
                 selection-background-color: {selection};
             }}
 
+            QAbstractItemView::item:selected {{
+                background-color: {selection};
+                color: white;
+            }}
             QHeaderView::section {{
                 color: {text};
                 background-color: {field};
@@ -137,6 +123,12 @@ class SharedTheme:
                 background-color: {hover};
             }}
 
+            QPushButton#primaryAction:enabled {{
+                background-color: {selection};
+                color: white;
+                font-weight: bold;
+                border: 1px solid {accent};
+            }}
             QPushButton:disabled {{
                 color: {muted};
             }}

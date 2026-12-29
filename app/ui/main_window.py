@@ -1,3 +1,4 @@
+from app.core.themes import THEMES
 from PySide6.QtWidgets import (
     QScrollArea, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QPushButton, QLabel, QStackedWidget, QFrame, QStackedLayout
@@ -183,6 +184,8 @@ class MainWindow(QMainWindow):
 
         if self.page_widgets[index] is self.supervision_page:
             self.supervision_page.refresh_data()
+        elif self.page_widgets[index] is self.signals_page:
+            self.signals_page.refresh_alerts()
 
         for button_index, button in enumerate(self.menu_buttons):
             button.setProperty("selected", button_index == index)
@@ -272,24 +275,10 @@ class MainWindow(QMainWindow):
 
     def apply_styles(self):
         """Estilos propios de la ventana; no sobrescribe las páginas."""
-        dark = self.appearance_manager.settings.get("theme", "dark") == "dark"
-
-        if dark:
-            window = "#202020"
-            text = "#FAFAFA"
-            muted = "#D6D6D6"
-            hover = "#414141"
-            selected = "#0E4775"
-            separator = "rgba(184, 196, 212, 90)"
-        else:
-            window = "#F5F5F5"
-            text = "#242424"
-            muted = "#424242"
-            hover = "#EBF3FC"
-            selected = "#CFE4FA"
-            separator = "rgba(24, 37, 56, 70)"
-
-        menu = "rgba(32,32,32,190)" if dark else "rgba(255,255,255,205)"
+        theme = THEMES[self.appearance_manager.settings["theme"]]
+        window, text, muted = theme.base, theme.text, theme.muted
+        hover, separator, menu = theme.hover, theme.border, theme.panel
+        selected = theme.selection
         self.setStyleSheet(f"""
             QMainWindow {{
                 background-color: {window};
@@ -323,8 +312,8 @@ class MainWindow(QMainWindow):
 
             QPushButton#menuButton[selected="true"] {{
                 background-color: {selected};
-                border-left: 3px solid #479EF5;
-                color: {text};
+                border-left: 3px solid {theme.accent};
+                color: white;
                 font-weight: bold;
             }}
 
@@ -346,7 +335,7 @@ class MainWindow(QMainWindow):
 
             QWidget#welcomePanel,
             QWidget#infoPanel {{
-                background-color: {selected};
+                background-color: {menu};
                 border-radius: 12px;
                 border: 1px solid {separator};
             }}
@@ -358,7 +347,7 @@ class MainWindow(QMainWindow):
             }}
 
             QLabel#systemStatus {{
-                color: #1FAD70;
+                color: {theme.accent};
                 font-weight: bold;
             }}
         """)

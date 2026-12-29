@@ -197,6 +197,7 @@ class BatchDetectionWorker(QObject):
                 }
 
                 try:
+                    result = None
                     result = detector.detect(
                         image_path,
                         confidence=self.confidence

@@ -1,6 +1,5 @@
 from pathlib import Path
 import json
-import torch
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "models/yolo11n.pt"
@@ -9,6 +8,7 @@ CONFIG = ROOT / "data/config/yolo.json"
 
 
 def device():
+    import torch
     return "cuda:0" if torch.cuda.is_available() else "cpu"
 
 

@@ -35,8 +35,8 @@ class SignalsPage(QWidget):
         self.alerts = []
         self.visible_alerts = []
 
+        self.page = 0
         self.create_ui()
-        self.refresh_alerts()
 
     def create_ui(self):
         layout = QVBoxLayout(self)
@@ -198,7 +198,16 @@ class SignalsPage(QWidget):
             "Preparado para importar resultados"
         )
 
-        layout.addWidget(self.status_label)
+        navigation = QHBoxLayout()
+        self.previous = QPushButton("Anterior")
+        self.next_page = QPushButton("Siguiente")
+        self.position = QLabel()
+        self.previous.clicked.connect(lambda: self.show_page(self.page - 1))
+        self.next_page.clicked.connect(lambda: self.show_page(self.page + 1))
+        navigation.addWidget(self.status_label, 1)
+        for control in (self.previous, self.position, self.next_page):
+            navigation.addWidget(control)
+        layout.addLayout(navigation)
 
         # Conexiones
         self.import_button.clicked.connect(
@@ -302,9 +311,9 @@ class SignalsPage(QWidget):
             f"Descartadas: {discarded}"
         )
 
-        self.apply_filter()
+        self.apply_filter(keep_page=True)
 
-    def apply_filter(self, *_):
+    def apply_filter(self, *_, keep_page=False):
         selected_status = self.status_filter.currentText()
 
         self.visible_alerts = [
@@ -328,11 +337,21 @@ class SignalsPage(QWidget):
             )
         )
 
-        self.alert_table.setRowCount(
-            len(self.visible_alerts)
-        )
+        self.show_page(self.page if keep_page else 0)
 
-        for row, alert in enumerate(self.visible_alerts):
+    def show_page(self, page):
+        size = 100
+        total = len(self.visible_alerts)
+        pages = max(1, (total + size - 1) // size)
+        self.page = max(0, min(page, pages - 1))
+        start = self.page * size
+        self.page_alerts = self.visible_alerts[start:start + size]
+        self.position.setText(f"{self.page + 1} de {pages} · {total} alertas")
+        self.previous.setEnabled(self.page > 0)
+        self.next_page.setEnabled(self.page + 1 < pages)
+        self.alert_table.setCurrentCell(-1, -1)
+        self.alert_table.setRowCount(len(self.page_alerts))
+        for row, alert in enumerate(self.page_alerts):
             values = [
                 alert.get("created_at", ""),
                 alert.get("file_name", ""),
@@ -355,10 +374,10 @@ class SignalsPage(QWidget):
     def selected_alert(self):
         row = self.alert_table.currentRow()
 
-        if row < 0 or row >= len(self.visible_alerts):
+        if row < 0 or row >= len(self.page_alerts):
             return None
 
-        return self.visible_alerts[row]
+        return self.page_alerts[row]
 
     def clear_selection_details(self):
         self.evidence_label.clear()

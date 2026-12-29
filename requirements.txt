@@ -1,6 +1,7 @@
-PySide6
-opencv-python
-Pillow
-numpy
-ultralytics
-torch
+PySide6==6.12.1
+opencv-python==5.1.0.95
+Pillow==13.0.0
+numpy==2.5.5
+ultralytics==8.4.245
+torch==2.16.0
+torchvision==0.29.2

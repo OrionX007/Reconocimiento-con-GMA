@@ -1,3 +1,4 @@
+from app.core.themes import THEMES
 
 import json
 import os
@@ -58,7 +59,7 @@ class AppearanceManager(QObject):
             if not isinstance(stored, dict):
                 return settings
 
-            if stored.get("theme") in ("dark", "light"):
+            if stored.get("theme") in THEMES:
                 settings["theme"] = stored["theme"]
 
             if stored.get("image_mode") in (
@@ -174,9 +175,7 @@ class AppearanceManager(QObject):
         new_settings = self.settings.copy()
         new_settings.update(changes)
 
-        if new_settings["theme"] not in (
-            "dark", "light"
-        ):
+        if new_settings["theme"] not in THEMES:
             raise ValueError("Tema no válido.")
 
         if new_settings["image_mode"] not in (

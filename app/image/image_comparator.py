@@ -15,7 +15,8 @@ class ImageComparator:
         production_path,
         backup_path,
         threshold=25,
-        min_area=100
+        min_area=100,
+        preview=True
     ):
         production = self.loader.load_image(
             production_path
@@ -115,6 +116,9 @@ class ImageComparator:
         )
 
         # Crear imagen de diferencia más visible
+        if not preview:
+            return dict(similarity=similarity, different_pixels=different_pixels,
+                        region_count=len(regions), highlighted=highlighted)
         difference_visual = cv2.applyColorMap(
             gray_difference,
             cv2.COLORMAP_JET
